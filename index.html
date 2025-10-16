@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PURPLE RDVSP V5 | © SendyHost</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Audiowide">
+  <style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+  html, body { height:100%; margin:0; padding:0; }
+  body {
+      font-family: "Audiowide", sans-serif;
+      color: #fff;
+      position: relative;
+      overflow-y: auto;
+      background: url('https://files.catbox.moe/8yd0ge.jpg') no-repeat center center/cover;
+  }
+  body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(0,10,30,0.7);
+      backdrop-filter: blur(6px);
+      z-index: -1;
+  }
+  .login-container {
+      backdrop-filter: blur(14px);
+      background: #000000;
+      border: 2px solid #a100ff; 
+      box-shadow: 0 10px 25px #8D309B;);
+  }
+  .option-btn { transition: all 0.25s ease; }
+  .option-btn:hover {
+      border-color: #a100ff;
+      box-shadow: 0 0 20px #a100ff, inset 0 0 10px rgba(0,128,255,0.3);
+      transform: scale(1.05);
+  }
+  .option-btn.selected {
+      background: linear-gradient(90deg, rgba(0,255,255,0.25), rgba(0,128,255,0.2));
+      border-color: #a100ff;
+        box-shadow: 0 10px 25px #8D309B;);
+  }
+  .glitch {
+      position: relative;
+      color: #FFFFFF;
+      font-size: 2rem;
+      font-shadow: 0 10px 25px #000000;);
+      font-family: "Audiowide", sans-serif;
+      font-weight: bold;
+      letter-spacing: 3px;
+      animation: flicker 1s infinite alternate;
+  }
+  .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+      clip: rect(0, 900px, 0, 0);
+  }
+  .glitch::before { animation: glitchTop 2s infinite linear alternate-reverse; color:#a100ff; }
+  .glitch::after { animation: glitchBot 1.5s infinite linear alternate-reverse; color:#a100ff; }
+
+  @keyframes flicker { from{opacity:1} to{opacity:.8} }
+  @keyframes glitchTop {
+      0%{clip:rect(0,9999px,0,0)}
+      25%{clip:rect(0,9999px,60%,0)}
+      50%{clip:rect(0,9999px,0,0)}
+      75%{clip:rect(0,9999px,30%,0)}
+      100%{clip:rect(0,9999px,0,0)}
+  }
+  @keyframes glitchBot {
+      0%{clip:rect(100%,9999px,100%,0)}
+      25%{clip:rect(50%,9999px,100%,0)}
+      50%{clip:rect(100%,9999px,100%,0)}
+      75%{clip:rect(70%,9999px,100%,0)}
+      100%{clip:rect(100%,9999px,100%,0)}
+  }
+
+  .bot-active { display:flex; align-items:center; font-family: 'Share Tech Mono', monospace; justify-content:center; gap:6px; color:#FFFFFF; font-size:.95rem; text-shadow:0 0 8px #FFFFFF; }
+  .dot { width:10px; height:10px; background:#a100ff; border-radius:50%; animation:pulse 1.3s infinite; box-shadow:0 0 12px #a100ff; }
+  @keyframes pulse { 0%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.6} 100%{transform:scale(1);opacity:1} }
+
+  .attack-box {
+      border: 2px solid #a100ff;
+      box-shadow: 0 0 20px #a100ff, inset 0 0 15px rgba(0,128,255,0.3);
+      background: rgba(0,0,20,0.6);
+  }
+
+  /* Sidebar */
+  #sidebar {
+      position: fixed;
+      top: 0;
+      left: -260px;
+      width: 260px;
+      height: 100%;
+      background: rgba(0,0,20,0.95);
+      border-right: 2px solid #a100ff;
+      box-shadow: 2px 0 20px #a100ff;
+      transition: left 0.3s ease;
+      padding: 20px;
+      z-index: 50;
+  }
+  #sidebar.active { left: 0; }
+  #sidebar h2 { font-size: 1.2rem; font-weight: bold; color: #a100ff; margin-bottom: 1rem; text-shadow: 0 0 10px #0080ff; }
+  #sidebar a, #sidebar button.logout {
+      display: block;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #a100ff;
+      border-radius: 8px;
+      text-align: center;
+      color: #a100ff;
+      text-decoration: none;
+      transition: all 0.2s;
+      background: transparent;
+  }
+  #sidebar a:hover, #sidebar button.logout:hover { background: #a100ff; color: #000; box-shadow: 0 0 15px #0080ff; cursor:pointer; }
+  #sidebar .footer { margin-top: 20px; text-align: center; font-size: 0.75rem; color: #a100ff; text-shadow: 0 0 6px #0080ff; }
+
+  /* Hamburger */
+  #hamburger {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 60;
+      cursor: pointer;
+      transition: all 0.3s;
+  }
+  #hamburger div {
+      width: 30px;
+      height: 4px;
+      background: #a100ff;
+      margin: 6px 0;
+      border-radius: 2px;
+      box-shadow: 0 0 10px #a100ff;
+  }
+
+  /* Login full-screen */
+  #loginScreen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+  }
+  .login-card {
+      width: 100%;
+      max-width: 430px;
+      padding: 28px;
+      border-radius: 16px;
+      border: 2px solid #a100ff;
+      background: rgba(0,0,10,0.85);
+      box-shadow: 0 10px 25px #8D309B;);
+  }
+  
+.papan {
+      max-width: 800px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: #a100ff;
+      border: 4px solid #000000; 
+      font-family: 'Share Tech Mono', monospace;
+      backdrop-filter: blur(100px);
+      box-shadow: 0 10px 25px #000000;);
+      font-size: 2.1rem;
+    }
+    
+  .field-label { color: #a100ff; font-size: 0.85rem; margin-bottom:6px; display:block; } 
+  .input-field { width:100%; padding:10px 12px; border-radius:8px; background: rgba(0,0,0,0.6); border:1px solid #a100ff; color:#fff; outline:none; }
+  .login-actions { display:flex; gap:10px; margin-top:12px; }
+  .small-txt { font-size:0.96rem; color:#a100ff; }
+
+  /* Hidden by default until logged in */
+  #mainApp { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative">
+
+  <!-- Musik -->
+  <audio autoplay loop hidden>
+    <source src="https://files.catbox.moe/07tmbl.mp3" type="audio">
+  </audio>
+
+  <!-- Partikel -->
+  <canvas id="particles" class="fixed inset-0 z-0"></canvas>
+
+  <!-- Hamburger -->
+  <div id="hamburger" title="Menu">
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+
+  <!-- Sidebar -->
+  <div id="sidebar" aria-hidden="true">
+    <div class="flex justify-between items-center mb-4">
+      <h2 id="sidebarUser">Kontak</h2>
+      <button id="closeSidebar" class="text-purple-500 text-xl font-bold hover:text-white transition" aria-label="Close sidebar">✖</button>
+    </div>
+    <a href="https://wa.me/6285715913912" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="https://t.me/sendyhosting" target="_blank" rel="noopener">Owner Telegram</a>
+    <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+    <button class="logout" id="logoutBtn">Logout</button>
+    <div class="footer">Powered By SendyHost ,Buat Kalian Yang Sudah pake Apk Gua Makasih Bgt Buat Kalian Semua, Thanks for ,Jadi Buat Kalian Semua Dukung Gua Terus Biar Bisa Ke Version 2.0.0 </div>
+  </div>
+
+  <!-- LOGIN SCREEN (awal) -->
+  <div id="loginScreen" role="dialog" aria-modal="true">
+    <div class="login-card">
+      <div class="text-center mb-4">
+        <img src="rdvsp.jpg" class="mx-auto w-40 h-40 rounded-full border-2 border-purple-600 shadow-lg mb-2" alt="avatar"/>
+        <h2 class="glitch" data-text="VORTEXT LOGIN">Welcome king</h2>
+        <div class="small-txt">Please Log-in To Your Account</div>
+      </div>
+
+      <div class="mt-4">
+        <label class="field-label" for="loginUsername">USERNAME</label>
+        <input id="loginUsername" class="input-field" placeholder="masukkan username" autocomplete="sendy" />
+      </div>
+      <div class="mt-3">
+        <label class="field-label" for="loginPassword">PASSWORD</label>
+        <input id="loginPassword" type="password" class="input-field" placeholder="masukkan password" autocomplete="adminsendy" />
+      </div>
+
+      <div class="login-actions">
+        <button id="loginBtn" class="w-full py-2 px-4 bg-gradient-to-r from-purple-700 to-black text-white rounded-lg">LOGIN</button>
+        <button id="demoBtn" class="w-full py-2 px-4 border border-purple-600 text-purple-400 rounded-lg">Demo</button>
+      </div>
+
+      <div class="mt-3 small-txt">Masukkan: <b>Akun Anda</b> &nbsp;|&nbsp; Powered By: <b>SendyHost</b></div>
+    </div>
+  </div>
+
+  <!-- MAIN APP (disembunyikan sampai login) -->
+  <div id="mainApp" class="w-full max-w-2xl z-10" role="main" aria-hidden="true">
+    <!-- Panel utama -->
+    <div class="login-container rounded-2xl overflow-hidden">
+      <div class="py-6 px-6 text-center border-b border-purple-600">
+      <div class="papan">
+        <img src="rdvsp.jpg" class="mx-auto w-25 h-24 rounded-full border-2 border-purple-600 shadow-lg mb-2" alt="avatar"/>
+        <h1 id="appTitle" class="glitch" data-text="VORTEXT FLOWS">RDVSP BUG</h1>
+            <div class="text-sm text-white-300 font-weight: bold">AKUN : <span id="loggedUser">-</span></div>
+        <div class="bot-active mt-2"><div class="dot" aria-hidden="true"></div> BOT STATUS: ACTIVE ✅ </div>
+        <div id="gpsStatus" class="text-xs text-white-400 mt-2 hidden">
+          <span class="dot" style="background:#a100ff;box-shadow:0 0 10px #a100ff;"></span>MENGIRIM KE TARGET...
+        </div>
+      </div>
+
+        <!-- NOMOR WHATSAPP -->
+        <div>
+          <label class="block text-sm font-medium text-purple-500" for="whatsapp">NOMOR TARGET</label>
+          <input type="tel" id="whatsapp" placeholder="Nomor Target"
+            class="w-full px-4 py-3 bg-black/60 text-white rounded-lg border border-purple-700 focus:border-purple-500 focus:outline-none transition"/>
+        </div>
+
+        <!-- PILIHAN BUG -->
+        <div>
+          <label class="block text-sm font-audiowide,sans-serif text-purple-400">PILIHAN BUG</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="optionInvisible" class="option-btn py-3 bg-black/60 text-white rounded-lg border border-purple-700">Invisible Delay</button>
+            <button id="optionFcHard" class="option-btn py-3 bg-black/60 text-white rounded-lg border border-purple-700">FC HARD</button>
+            <button id="optionBulldozer" class="option-btn py-3 bg-black/60 text-white rounded-lg border border-purple-700">CRASHED</button>
+            <button id="optionFcClick" class="option-btn py-3 bg-black/60 text-white rounded-lg border border-purple-700">Delay Maker</button>
+          </div>
+        </div>
+
+        <!-- FOTO ATTACK -->
+        <div class="attack-box rounded-lg p-4 text-center">
+          <img src="sendyhost.jpg" alt="Attack Foto" class="object-cover rounded-lg border-2 border-purple-600 shadow-lg"/>
+        </div>
+
+        <!-- EXECUTE BUTTON -->
+        <button id="executeBtn"
+          class="w-full py-3 px-4 bg-gradient-to-r from-purple-700 to-black hover:opacity-90 text-white font-semibold rounded-lg transition duration-300 flex items-center justify-center shadow-lg">
+          <span id="btnText">EXECUTE BUG</span>
+          <svg id="spinner" class="hidden w-5 h-5 ml-2 text-white animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0
+              5.373 0 12h4zm2 5.291A7.962 7.962 0
+              014 12H0c0 3.042 1.135 5.824 3
+              7.938l3-2.647z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---------- Config credential (hardcode) ----------
+  const VALID_USER = 'SENDY';
+  const VALID_PASS = 'BHONKAR';
+
+  // ---------- Elements ----------
+  const loginScreen = document.getElementById('loginScreen');
+  const loginBtn = document.getElementById('loginBtn');
+  const demoBtn = document.getElementById('demoBtn');
+  const loginUsername = document.getElementById('loginUsername');
+  const loginPassword = document.getElementById('loginPassword');
+
+  const mainApp = document.getElementById('mainApp');
+  const loggedUserSpan = document.getElementById('loggedUser');
+  const sidebarUser = document.getElementById('sidebarUser');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  // Hamburger & sidebar
+  const hamburger = document.getElementById("hamburger");
+  const sidebar = document.getElementById("sidebar");
+  const closeSidebar = document.getElementById("closeSidebar");
+
+  // initial visible states
+  hamburger.style.display = 'block';
+
+  hamburger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    sidebar.classList.add("active");
+    hamburger.style.display = "none";
+  });
+
+  closeSidebar.addEventListener("click", () => {
+    sidebar.classList.remove("active");
+    hamburger.style.display = "block";
+  });
+
+  // close sidebar when clicking outside
+  document.addEventListener("click", (e) => {
+    if (!sidebar.contains(e.target) && !hamburger.contains(e.target)) {
+      if (sidebar.classList.contains("active")) {
+        sidebar.classList.remove("active");
+        hamburger.style.display = "block";
+      }
+    }
+  });
+
+  // ---------- Login flow ----------
+  function showMainApp(username) {
+    loginScreen.style.display = 'none';
+    loginScreen.setAttribute('aria-hidden', 'true');
+    mainApp.style.display = 'block';
+    mainApp.setAttribute('aria-hidden', 'false');
+    loggedUserSpan.textContent = username;
+    sidebarUser.textContent = `User: ${username}`;
+  }
+
+  function showLoginScreen() {
+    loginScreen.style.display = 'flex';
+    loginScreen.setAttribute('aria-hidden', 'false');
+    mainApp.style.display = 'none';
+    mainApp.setAttribute('aria-hidden', 'true');
+    loginUsername.value = '';
+    loginPassword.value = '';
+    hamburger.style.display = 'block';
+    sidebar.classList.remove('active');
+    loginUsername.focus();
+  }
+
+  loginBtn.addEventListener('click', () => {
+    const u = loginUsername.value.trim();
+    const p = loginPassword.value.trim();
+    if(!u || !p) { alert('Masukkan username & password'); return; }
+
+    if(u === VALID_USER && p === VALID_PASS) {
+      // sukses
+      showMainApp(u);
+    } else {
+      alert('Username atau Password salah!');
+    }
+  });
+
+  // allow Enter key to submit
+  [loginUsername, loginPassword].forEach(el => {
+    el.addEventListener('keydown', (ev) => {
+      if(ev.key === 'Enter') loginBtn.click();
+    });
+  });
+
+  // Demo button: auto-fill credentials (opsional)
+  demoBtn.addEventListener('click', () => {
+    loginUsername.value = SENDY;
+    loginPassword.value = BUG;
+    // langsung login cepat
+    loginBtn.click();
+  });
+
+  // Logout
+  logoutBtn.addEventListener('click', () => {
+    if(confirm('Logout sekarang?')) {
+      showLoginScreen();
+    }
+  });
+
+  // ---------- Option select (in main app) ----------
+  let selectedOption = null;
+  function selectOption(option) {
+    document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+    selectedOption = option;
+    const el = document.getElementById(`option${option}`);
+    if(el) el.classList.add('selected');
+  }
+  document.getElementById('optionInvisible').addEventListener('click', () => selectOption('Invisible'));
+  document.getElementById('optionFcHard').addEventListener('click', () => selectOption('FcHard'));
+  document.getElementById('optionBulldozer').addEventListener('click', () => selectOption('Bulldozer'));
+  document.getElementById('optionFcClick').addEventListener('click', () => selectOption('FcClick'));
+
+  // ---------- Execute button ----------
+  const executeBtn = document.getElementById('executeBtn');
+  const btnText = document.getElementById('btnText');
+  const spinner = document.getElementById('spinner');
+  const gpsStatus = document.getElementById('gpsStatus');
+
+  executeBtn.addEventListener('click', () => {
+    // pastikan user sudah login
+    const currentUser = loggedUserSpan.textContent || '';
+    if(!currentUser || currentUser === '-') {
+      alert('Silakan login terlebih dahulu!');
+      return;
+    }
+
+    const whatsapp = document.getElementById('whatsapp').value.trim();
+    if(!selectedOption) {
+      alert('Pilih salah satu bug dulu!');
+      return;
+    }
+
+    btnText.textContent = 'EXECUTING...';
+    spinner.classList.remove('hidden');
+    gpsStatus.classList.remove('hidden');
+
+    // simulasi delay & proses
+    setTimeout(() => {
+      btnText.textContent = 'SEND BUG';
+      spinner.classList.add('hidden');
+      gpsStatus.classList.add('hidden');
+      alert(`Bug ${selectedOption} telah dikirim ke ${whatsapp || '(nomor kosong)'}\nUsername: ${currentUser}`);
+    }, 2000);
+  });
+
+  // ---------- Partikel ----------
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext ? canvas.getContext('2d') : null;
+  let w = canvas.width = window.innerWidth;
+  let h = canvas.height = window.innerHeight;
+  window.addEventListener('resize', ()=>{ w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight; });
+
+  const particles = [];
+  for(let i=0;i<80;i++){
+    particles.push({
+      x:Math.random()*w,
+      y:Math.random()*h,
+      r:Math.random()*2+1,
+      dx:(Math.random()-0.5)*0.5,
+      dy:(Math.random()-0.5)*0.5
+    });
+  }
+
+  function animate(){
+    if(!ctx) return;
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      // fixed invalid fillStyle (was purple(...) in original)
+      ctx.fillStyle='rgba(0,255,255,0.15)';
+      ctx.fill();
+      p.x+=p.dx;
+      p.y+=p.dy;
+      if(p.x>w||p.x<0)p.dx*=-1;
+      if(p.y>h||p.y<0)p.dy*=-1;
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // ---------- Auto-focus username on load ----------
+  window.addEventListener('load', ()=>loginUsername.focus());
+</script>
+</body>
+</html>
